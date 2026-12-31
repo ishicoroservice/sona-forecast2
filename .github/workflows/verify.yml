@@ -1,0 +1,24 @@
+name: Sona v3.4 verification
+on:
+  push:
+    branches: [verify-v3.4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  jsdom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm exact release candidate
+        run: |
+          echo '8c9c191a5f918e37330f13217c486fab8d75c44792cb015062d8653fef0fa511  index.html' | sha256sum -c
+          echo '8c842cf90e079c8acdf9276fae8dc4e9ea211967418fa0987f8ee24a1a2d2e32  test_fetcher.js' | sha256sum -c
+          echo '8912202f17996f383ca7405e45363a501b293fbd3bd64dee34578242cb28909a  audit_dem.js' | sha256sum -c
+      - run: npm install --ignore-scripts --no-save --no-package-lock --no-audit --no-fund jsdom@26.1.0
+      - run: node audit_dem.js --offline
+      - run: node test_fetcher.js

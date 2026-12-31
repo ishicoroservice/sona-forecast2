@@ -152,7 +152,7 @@ button:active{transform:translateY(1px)}
 .meta .coords{font-family:var(--mono);font-size:13px;color:var(--mist)}
 .meta .fresh{font-size:12px;color:var(--mist);margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tag{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:20px;background:var(--ridge-2);color:var(--mist);border:1px solid var(--line)}
-.tag.note{color:var(--warn);border-color:rgba(242,193,78,.3)}
+.tag.note{color:var(--warn);border-color:rgba(242,193,78,.3);overflow-wrap:anywhere;max-width:100%}
 
 /* day tabs */
 .days{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
@@ -220,7 +220,7 @@ footer a{color:var(--mist)}
 <div class="wrap">
 
   <p class="eyebrow">multi-model ridge weather</p>
-  <h1>⛰ ソナ予報 フェッチャー <span class="ver">v3.3</span></h1><!-- 版ルール: 挙動仕様が変わる改修で0.1上げる（表示・管理はここ1箇所） -->
+  <h1>⛰ ソナ予報 フェッチャー <span class="ver">v3.4</span></h1><!-- 版ルール: 挙動仕様が変わる改修で0.1上げる（表示・管理はここ1箇所） -->
   <p class="sub">山を指定 → 5モデルの山岳予報を取得。ソナに渡して山行判断へ。</p>
 
   <!-- INPUT -->
@@ -258,7 +258,7 @@ footer a{color:var(--mist)}
       <button class="btn-go" id="go">予報を取得</button>
     </div>
     <div id="cand" class="cand"></div>
-    <p id="status"></p>
+    <p id="status" role="status" aria-live="polite"></p>
   </div>
 
   <!-- RESULTS -->
@@ -273,14 +273,14 @@ footer a{color:var(--mist)}
     <div class="panel">
       <div class="sum-head">
         <p class="panel-head" style="margin:0">📊 時間帯別サマリー <span class="hint" id="table-date"></span></p>
-        <select id="agg">
+        <select id="agg" aria-label="時間帯別の集計方法">
           <option value="median">中央値</option>
           <option value="max">MAX</option>
         </select>
       </div>
       <div class="tbl-scroll"><table id="tbl"></table></div>
-      <p class="cape-foot">降水は時間帯の合計（mm）。※不足＝データ不足。注意情報・雨雪内訳は下の詳細へ。</p>
-      <details id="band-detail"><summary>降水・注意情報の詳細</summary><p>⚠は気象警報ではなく、注意情報です。降水MAX＝代表天気が降水を示さなくても、いずれかのモデルで1時間0.1mm以上（中央値0mmでも表示）。着氷・雹・雷＝いずれかのモデルが予測。不足＝モデル・時刻などのデータ不足。量・時刻・モデルを確認してください。</p><p>中央値：基本の予測。MAX：大きい値・悪天側の予測を確認。降水MAX合計は各時刻の最大値の合計（単一モデルの累計とは別）。風速・気温は予測範囲、突風・CAPEは最大、体感は最低を常に表示。降水は雪などの水換算量を含みます。</p><p>モデル略号：E＝ECMWF、G＝GFS、Gs＝GSM、M＝MSM、I＝ICON。</p><div id="band-detail-body"></div></details>
+      <p class="cape-foot">降水は合計、突風は最大。ともに直前1時間の値を集計。※不足の帯は詳細を確認。</p>
+      <details id="band-detail"><summary>降水・注意情報の詳細</summary><p>⚠は気象警報ではなく、注意情報です。降水MAX＝代表天気が降水を示さなくても、いずれかのモデルで1時間0.1mm以上（中央値0mmでも表示）。着氷・雹・雷・雪＝いずれかのモデルに信号。境界の雷・雹・着氷性降水は隣の時間帯にも注意を表示。不足＝モデル・時刻などのデータ不足。量・時刻・モデルを確認してください。</p><p>中央値：基本の予測。MAX：大きい値・悪天側の予測を確認。降水MAX合計は各時刻の最大値の合計（単一モデルの累計とは別）。風速・気温は予測範囲、突風・CAPEは最大、体感は最低を常に表示。降水は雪などの水換算量を含みます。</p><p>モデル略号：E＝ECMWF、G＝GFS、Gs＝GSM、M＝MSM、I＝ICON。</p><div id="band-detail-body"></div></details>
       <p class="cape-foot">☁️ 雲の低/中/高は高さ帯（低〜3km・中3-8km・高8km〜）。眺望は<b style="color:var(--frost)">低層雲＋山頂湿度</b>で判断。</p>
       <p class="cape-foot">🧭 矢印＝風が進む方向（北風↓）。方位名＝吹いてくる方向。色・大きさ＝強さ。</p>
     </div>
@@ -410,7 +410,7 @@ const PRESETS = [
   {label:"常念岳 (2,857m)",        lat:36.3255555, lng:137.7275, elev:2857, rank:1},
   {label:"槍ヶ岳 (3,180m)",        lat:36.3419444, lng:137.6475, elev:3180, rank:1},
   {label:"奥穂高岳 (3,190m)",      lat:36.2894, lng:137.6479, elev:3190, rank:1},
-  {label:"笠ヶ岳 (2,897m)",        lat:36.31556, lng:137.55028, elev:2897, rank:1},
+  {label:"笠ヶ岳 (2,898m)",        lat:36.3155555, lng:137.5502777, elev:2898, rank:1},
   // 頸城 → 八ヶ岳
   {label:"火打山 (2,462m)",  lat:36.92278, lng:138.06806, elev:2462, rank:1},
   {label:"妙高山 (2,454m)",  lat:36.8913888, lng:138.1136111, elev:2454, rank:1},
@@ -460,7 +460,7 @@ function agg(arr){ if(!arr||!arr.length) return null; return AGG_MODE==='max'?Ma
 function withMode(mode, fn){ const prev=AGG_MODE; AGG_MODE=mode; try{ return fn(); } finally{ AGG_MODE=prev; } }
 
 
-const FETCHER_VERSION = document.querySelector("h1 .ver").textContent; // 2026-11-24 / P0・MAX RH検証版
+const FETCHER_VERSION = document.querySelector("h1 .ver").textContent;
 let revision=0, searchSerial=0, unresolved=false, fetchSerial=0;
 function invalidateResult(){
   revision++; searchSerial++; clearCand(); DATA=null; FOCUS=null;
@@ -471,6 +471,11 @@ function invalidateResult(){
 }
 function changed(){ invalidateResult(); setStatus("入力変更：予報を再取得してね。",false); }
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
+function decimal(x){
+  if(finite(x))return x;
+  if(typeof x!=="string"||!/^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(x.trim()))return null;
+  const n=Number(x);return finite(n)?n:null;
+}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function jst(d){return new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);}
 let DATA = null;       // 取得した整形済みデータ
@@ -483,7 +488,6 @@ const RANK_PRI = {1:0, 2:1, 3:2, 0:3, 4:4}; // 同名ソートの優先：百>�
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const wcode = c => { if(c==null) return "—"; const w=WMO[c]; return w?`${w[0]} ${w[1]}`:`コード${c}`; };
-const wcIcon = c => { const w=(c==null?null:WMO[c]); return w?w[0]:""; };
 // 風向（度）→ 8方位の日本語（吹いてくる向き＝気象の風向名）
 const DIRJP = ["北","北東","東","南東","南","南西","西","北西"];
 const DIRARROW = ["↑","↗","→","↘","↓","↙","←","↖"]; // 吹いていく向きの矢印
@@ -698,7 +702,7 @@ async function fetchT(url, ms){
   const c=new AbortController(); let timer;
   const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{c.abort();reject(new Error("通信タイムアウト"));},ms||6000);});
   // ヘッダだけでなくJSON本文の完了まで同じ期限を適用。
-  const work=(async()=>{const response=await fetch(url,{signal:c.signal});if(!response.ok)return response;const data=await response.json();return {ok:true,status:response.status,json:async()=>data};})();
+  const work=(async()=>{const response=await fetch(url,{signal:c.signal,cache:"no-store"});if(!response.ok)return response;const data=await response.json();return {ok:true,status:response.status,json:async()=>data};})();
   try{return await Promise.race([work,deadline]);}finally{clearTimeout(timer);}
 }
 // OSM/Nominatim：日本のマイナー山(natural=peak)に強い。山頂ノードはeleを持つのでDEM照合が効く
@@ -709,13 +713,13 @@ async function geoOSM(q){
     const j=await r.json();
     return (j||[]).map(x=>{
       let fc="";
-      if(x.category==="natural"){ fc=(x.type==="peak")?"MT":(x.type==="volcano")?"VLC":(x.type==="hill")?"HLL":"MT"; }
+      if(x.category==="natural"){ fc=({peak:"MT",volcano:"VLC",hill:"HLL"})[x.type]||""; }
       else if(x.category==="place"){ fc="PPL"; }
-      const eRaw=(x.extratags&&x.extratags.ele!=null)?parseFloat(x.extratags.ele):NaN;
+      const eRaw=decimal(x.extratags?.ele);
       const nm=(x.name||(x.display_name||"").split(",")[0]||q).trim();
-      return {name:nm, latitude:parseFloat(x.lat), longitude:parseFloat(x.lon),
-              elevation:isNaN(eRaw)?null:Math.round(eRaw), admin1:null, country:"日本", feature_code:fc, _src:"OSM"};
-    }).filter(g=>!isNaN(g.latitude)&&!isNaN(g.longitude));
+      return {name:nm, latitude:decimal(x.lat), longitude:decimal(x.lon),
+              elevation:validElev(eRaw)?eRaw:null, admin1:null, country:"日本", feature_code:fc, _src:"OSM"};
+    }).filter(g=>validGrid(g.latitude,g.longitude));
   }catch(e){ return []; }
 }
 // 国土地理院 地理院地図検索：日本の自然地名(山名ラベル)を返す公式ソース。eleは無し（座標はGSI DEMで裏取り）
@@ -726,9 +730,9 @@ async function geoGSI(q){
     const j=await r.json();
     return (j||[]).filter(x=>x.geometry&&x.geometry.coordinates).map(x=>({
       name:((x.properties&&x.properties.title)||q).trim(),
-      latitude:parseFloat(x.geometry.coordinates[1]), longitude:parseFloat(x.geometry.coordinates[0]),
+      latitude:decimal(x.geometry.coordinates[1]), longitude:decimal(x.geometry.coordinates[0]),
       elevation:null, admin1:null, country:"日本", feature_code:"", _src:"GSI"
-    })).filter(g=>!isNaN(g.latitude)&&!isNaN(g.longitude))
+    })).filter(g=>validGrid(g.latitude,g.longitude))
        .filter(g=> g.name.indexOf(q)>=0 || /[岳山峰嶽森塚]$/.test(g.name))
        .slice(0,5);
   }catch(e){ return []; }
@@ -740,23 +744,48 @@ async function geoOM(q){
     const r=await fetchT(u); if(!r.ok) return [];
     const j=await r.json();
     return (j.results||[]).map(x=>({name:x.name, latitude:x.latitude, longitude:x.longitude,
-      elevation:(x.elevation!=null?x.elevation:null), admin1:x.admin1||null, country:x.country||"日本",
+      elevation:validElev(x.elevation)?x.elevation:null, admin1:x.admin1||null, country:x.country||"日本",
       feature_code:x.feature_code||"", _src:"OM"}));
   }catch(e){ return []; }
 }
 
+// 完全一致の山名・別名を優先。県名を含む山名から文字を削らない。
+function parseQuery(raw){
+  let name=raw.normalize("NFKC").trim();
+  const match=name.match(/(?:\d,\d{3}|\d{3,4})\s*m?/i);
+  const elevHint=match?parseInt(match[0].replace(",",""),10):null;
+  if(match)name=name.replace(match[0]," ");
+  const compact=v=>v.replace(/[\s,、]+/g,"");
+  const known=v=>searchMeizan(v).some(m=>[m[0],...m[4]].some(a=>normMt(a)===normMt(v)));
+  let prefHint=null;
+  if(!known(compact(name))){
+    const candidates=[];
+    for(const pref of PREFS){
+      const suffix=pref==="東京"?"都":pref==="大阪"||pref==="京都"?"府":pref==="北海道"?"":"県";
+      for(const tag of new Set([pref+suffix,pref])){
+        for(const part of name.trim().split(/[\s,、]+/)){
+          if(part===tag)candidates.push({pref,rest:compact(name.replace(part," ")),explicit:true});
+        }
+        const v=compact(name);
+        if(v.startsWith(tag))candidates.push({pref,rest:v.slice(tag.length),explicit:tag!==pref});
+        if(v.endsWith(tag))candidates.push({pref,rest:v.slice(0,-tag.length),explicit:tag!==pref});
+      }
+    }
+    const hint=candidates.find(c=>known(c.rest))||candidates.find(c=>c.explicit);
+    if(hint){prefHint=hint.pref;name=hint.rest;}
+  }
+  return {nameQ:compact(name),prefHint,elevHint};
+}
+function clearSearchLocation(){
+  unresolved=true; SEL=null; EXPECT_ELEV=null; $("#preset").value=0;
+  $("#lat").value=""; $("#lng").value=""; $("#elev").value="";
+}
 async function geocode(){
   invalidateResult(); unresolved=true; const ticket=searchSerial;
   const raw=$("#qname").value.trim();
-  if(!raw){ setStatus("山名を入れてね",false); clearCand(); return; }
-  // 入力をパース：県ヒント・標高ヒント・山名（APIには山名だけ送る）
-  const prefHint = PREFS.find(p=>raw.includes(p)) || null;
-  const elevMatch = raw.match(/(\d{3,4})\s*m?/);
-  const elevHint = elevMatch ? parseInt(elevMatch[1],10) : null;
-  let nameQ = raw;
-  if(prefHint) nameQ = nameQ.replace(new RegExp(prefHint+"[県府]?","g"),"");
-  if(elevMatch) nameQ = nameQ.replace(elevMatch[0],"");
-  nameQ = nameQ.replace(/[\s,、　]+/g,"").trim();
+  if(!raw){ unresolved=!SEL;setStatus("山名を入れてね",false); clearCand(); return; }
+  clearSearchLocation();
+  const {prefHint,elevHint,nameQ}=parseQuery(raw);
   if(!nameQ){ setStatus("山名も入れてね（例：笠ヶ岳 長野／笠ヶ岳 2898）",true); clearCand(); return; }
   // 山域名だけの検索は1座に絞れないので案内して止める（webジオコーダも美術館・案内所等の施設ノイズになるためスキップ）
   if(isRegionWord(normMt(nameQ))){ setStatus(`「${esc(nameQ)}」は山域名だから1座に絞れないよ。山名まで入れて検索してね（例：「北アルプス 笠ヶ岳」や「笠ヶ岳」）。`,false); clearCand(); return; }
@@ -823,7 +852,7 @@ function candPlace(g){
 function renderCand(list, prefHint, elevHint){
   const w=$("#cand");
   const hintBits=[prefHint, elevHint!=null ? elevHint+"m" : null].filter(Boolean).join(" / ");
-  const hint = hintBits ? `（${hintBits} に近いものを上に並べたよ）` : "";
+  const hint = hintBits ? `（検索の手掛かり：${hintBits}。県・標高も確認）` : "";
   let html=`<p class="cand-hint">${list.length}件ヒット、どれ？${hint}</p>`;
   list.forEach((g,i)=>{
     let badge, right;
@@ -860,7 +889,7 @@ function pickCand(g){
   }else{
     $("#elev").value="";            // 空にして国土地理院DEMの実標高を取得（GeoNamesの粗い標高より正確）
     // OSMの山頂ノードはeleが信頼でき座標も山頂なのでDEM照合を効かせる。地理院/Open-Meteoは照合オフ
-    EXPECT_ELEV=(g._src==="OSM" && g.elevation!=null) ? g.elevation : null;
+    EXPECT_ELEV=(g._src==="OSM" && isPeakish(g) && validElev(g.elevation)) ? g.elevation : null;
     SEL={name:g.name, rank:null, aliases:[], lat:g.latitude, lng:g.longitude, source:(g._src||"web")};
     const srcN = g._src==="OSM"?"OSM" : g._src==="GSI"?"地理院地図" : g._src==="OM"?"Open-Meteo" : "web";
     const elTxt = g.elevation!=null?`参考標高${fmtElev(Math.round(g.elevation))}`:"標高は国土地理院DEMで取得";
@@ -891,10 +920,10 @@ async function pickNearestGrid(lat,lng){
 async function fetchForecast(){
   invalidateResult(); const ticket=revision, fetchId=++fetchSerial;
   if(unresolved){setStatus("山名検索結果を選択するか座標を手入力してね。",true);return;}
-  const lat=Number($("#lat").value), lng=Number($("#lng").value);
+  const lat=decimal($("#lat").value), lng=decimal($("#lng").value);
   const elevRaw=$("#elev").value.trim();
-  let elev=elevRaw===""?NaN:Number(elevRaw);
-  const manualElev=!isNaN(elev);          // 手入力された標高は尊重する（GSIで上書きしない）
+  let elev=elevRaw===""?NaN:decimal(elevRaw);
+  const manualElev=finite(elev);          // 手入力された標高は尊重する（GSIで上書きしない）
   const days=$("#days").value;
   if(!$("#lat").value.trim()||!$("#lng").value.trim()||!finite(lat)||!finite(lng)||Math.abs(lat)>90||Math.abs(lng)>180||(elevRaw!==""&&!validElev(elev))){ setStatus("緯度・経度を入れてね（山を選ぶか検索でもOK）",true); return; }
 
@@ -916,6 +945,8 @@ async function fetchForecast(){
     const j=await r.json();
     if(ticket!==revision)return;
     const next=shape(j); validateForecast(next,j,request,finite(elev)?Math.round(elev):null); next.request=request; if(next.dates.length>request.days)throw new Error("要求日数を超える応答"); next.gsiElev=gsiElev; next.gsiHsrc=hsrc;
+    next.levelCheck=checkLevels(next);
+    if(next.levelCheck.crossed)next.warnings.push("気圧面境界をまたぐため両面の風・RH確認まで好条件判定保留（"+next.levelCheck.heights.join(" / ")+"m）");
     const res=(hsrc||"").match(/(\d+)\s*m/);
     next.request.elevationSent=finite(elev)?Math.round(elev):null; next.hourlyUnits=j.hourly_units||{}; next.responseKeys=Object.keys(j.hourly||{}); next.modelIds=MODELS.map(m=>m.id);
     next.elevSrc = manualElev ? "手入力" : (gsiElev!=null ? (res?"国土地理院"+res[1]+"m":"国土地理院DEM") : "Open-Meteo DEM");
@@ -925,15 +956,23 @@ async function fetchForecast(){
     if(ticket!==revision)return;
     [next.ens,next.aq]=await Promise.all([fetchEnsemble(lat,lng,days,isNaN(elev)?null:elev,request.startDate),fetchAirQuality(lat,lng,days,request.startDate)]);
     if(ticket!==revision)return;
+    if(request.startDate!==forecastDate())throw new Error("取得中にJST日付が変わりました。再取得してね。");
     DATA=next; FOCUS=next.dates[0]; renderAll(); $("#copy").disabled=false;
     setStatus("",false);
   }catch(e){
     if(ticket!==revision)return;
     DATA=null; FOCUS=null; $("#results").classList.remove("show"); $("#summary").textContent=""; $("#copy").disabled=true;
-    setStatus(`<b>取得できなかった。</b> プレビュー画面はネット制限があるかも。ローカルか GitHub Pages で開くと動くよ。<br><span style="opacity:.6">${esc(e.message)}</span>`,true);
+    setStatus(`<b>取得できなかった。</b> 入力と通信状態を確認して再取得してね。<br><span style="opacity:.6">${esc(e.message)}</span>`,true);
   }finally{ if(fetchId===fetchSerial){btn.disabled=false; btn.textContent="予報を取得";} }
 }
 
+// 標高照合✓と、気圧面を選ぶ境界は別。DEM丸め・API応答の差も比較。
+function checkLevels(d){
+  const heights=[...new Set([d.meta.elev,d.request.expectedElev,d.gsiElev,d.request.manualElev,d.request.elevationSent].filter(finite))];
+  const levels=heights.map(pickLevels), unique=xs=>[...new Set(xs)];
+  return {heights,crossed:unique(levels.map(l=>[l.main,l.sub,l.rhTop].join("/"))).length>1,
+    rhLevels:unique(levels.map(l=>l.rhTop)), windLevels:unique(levels.flatMap(l=>[l.main,l.sub]))};
+}
 // 入力の品質ゲート。物理的に不可能な値のみ欠測扱い。気象判定の閾値とは別。
 function forecastDate(d=new Date()){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`;}
 function datePlus(d,n){return new Date(Date.parse(d+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);}
@@ -992,7 +1031,7 @@ function shape(j){
   const h=j.hourly||{};
   const times=h.time||[];
   if(!validTimes(times)) throw new Error("予報時刻が空または不正（順序・重複・暦日）");
-  if(j.timezone&&j.timezone!=="Asia/Tokyo")throw new Error("予報時刻のタイムゾーンがJSTと不一致");
+  if(j.timezone!=null&&j.timezone!=="Asia/Tokyo")throw new Error("予報時刻のタイムゾーンがJSTと不一致");
   if(j.utc_offset_seconds!=null&&j.utc_offset_seconds!==32400)throw new Error("予報時刻のUTCオフセットがJSTと不一致");
   if(!finite(j.latitude)||!finite(j.longitude)||Math.abs(j.latitude)>90||Math.abs(j.longitude)>180)throw new Error("応答格子が不正");
   const byModel={}, quality=[], unavailableSeries=[], warnings=[], missingUnits=[];
@@ -1011,7 +1050,8 @@ function shape(j){
       if(unitMismatch(j.hourly_units,key,v)){quality.push(`${key}:単位不一致`);byModel[m.id][v]=null;return;}
       const bad=a.filter(x=>x!=null&&!plausible(v,x)).length;
       if(bad)quality.push(`${key}:異常値${bad}`);
-      byModel[m.id][v]=times.map((_,i)=>plausible(v,a[i])?a[i]:null);
+      // 配列長が違う場合、欠落位置を末尾と決め打ちして後続の値を別時刻へずらさない。
+      byModel[m.id][v]=a.length===times.length?a.map(x=>plausible(v,x)?x:null):times.map(()=>null);
       if(unit==null&&byModel[m.id][v].some(finite))missingUnits.push(key);
     });
   });
@@ -1031,6 +1071,28 @@ function shape(j){
   };
 }
 
+// 点予報と直前1時間値は違う。画面、コピー、詳細で同じ帯を使う。
+const BANDS=[["早朝",0,7],["午前",7,11],["午後",11,15],["夕方",15,19],["夜",19,24]];
+const SAMPLE_HOURS=[3,6,9,12,15,18,21];
+const GUST="wind_gusts_10m";
+function modelValues(v,idx){return idx.flatMap(i=>valsAt(v,i)).filter(finite);}
+function bandStats(date,h0,h1){
+  const L=currentLevels(), idx=bandIdx(date,h0,h1), pidx=intervalIdx(DATA.times,date,h0,h1);
+  const range=v=>{const a=modelValues(v,idx);return a.length?[Math.min(...a),Math.max(...a)]:[null,null];};
+  const [wmn,wmx]=range("wind_speed_"+L.main+"hPa");
+  const [smn,smx]=L.bracket?range("wind_speed_"+L.sub+"hPa"):[null,null];
+  const [tmn,tmx]=range("temperature_2m"),[amn]=range("apparent_temperature");
+  const dirs=modelValues("wind_direction_"+L.main+"hPa",idx);
+  const gust=sourceStats(GUST,pidx),cape=sourceStats("cape",idx,CAPE_MODELS);
+  const clouds=["low","mid","high"].map(k=>modelValues("cloud_cover_"+k,idx));
+  return {idx,pidx,wmn,wmx,smn,smx,tmn,tmx,amn,dir:avgDir(dirs),dirR:dirSpreadR(dirs),
+    gmx:gust.max,gust,cape,clouds,actual:realPrecip(date,h0,h1)};
+}
+function amountText(x,d=1){
+  if(x==null)return "—";
+  // 非ゼロの微量や0.1未満をゼロ/閾値に丸めない。
+  return x>0&&x<PRECIP_RATE_FLOOR?String(Number(x.toPrecision(5))):x.toFixed(d);
+}
 // index of a given hour on the focus date
 function idxAt(date,hour){
   const target=`${date}T${String(hour).padStart(2,"0")}:00`;
@@ -1052,8 +1114,8 @@ function realPrecip(date,h0,h1){
  return {labels:intervalLabels(date,h0,h1),p,rain,snow,peak:peak.max,peakRows:peak.maxRows};
 }
 function precipHourLabel(t){const h=Number(t.slice(11,13)),d=h===0?datePlus(t.slice(0,10),-1):t.slice(0,10);return `${Number(d.slice(5,7))}/${Number(d.slice(8,10))} ${h===0?23:h-1}〜${h===0?24:h}時`;}
-function realPrecipText(date,h0,h1,mode="both",human=false){
- const d=realPrecip(date,h0,h1),fmt=v=>v==null?"欠測":String(Math.round(v*1000)/1000),part=o=>`[${o.n}/${o.total}h・${o.minModels}–${o.maxModels}/5モデル${o.complete?"":"・不足"}]`;
+function realPrecipText(date,h0,h1,mode="both",human=false,d=realPrecip(date,h0,h1)){
+ const fmt=v=>v==null?"欠測":String(Number(amountText(v,3))),part=o=>`[${o.n}/${o.total}h・${o.minModels}–${o.maxModels}/5モデル${o.complete?"":"・不足"}]`;
  const val=(o,u)=>`${fmt(mode==="max"?o.max:o.median)}${(mode==="max"?o.max:o.median)==null?"":u}${mode==="both"&&o.max!=null?` (MAX ${fmt(o.max)}${u})`:""}${part(o)}`;
  const peaks=d.peakRows?.map(r=>`${r.time??""}`).filter(Boolean)||[];
  const peak=d.peak!=null&&d.peak>0?` / 1h MAX ${fmt(d.peak)}mm${peaks.length?(human?" ":" 終端")+[...new Set(peaks)].map(t=>`${human?precipHourLabel(t):t.slice(5,10)+" "+t.slice(11,16)}:${compactSources(d.peakRows.filter(r=>r.time===t))}`).join(","):""}`:"";
@@ -1064,21 +1126,46 @@ function realPrecipText(date,h0,h1,mode="both",human=false){
 }
 function expectedCount(v){return v.includes("800hPa")?3:["cape","wind_gusts_10m"].includes(v)?3:["convective_inhibition","freezing_level_height"].includes(v)?1:5;}
 function fullCoverage(v,idx){return idx.length>0&&idx.every(i=>valsAt(v,i).filter(finite).length>=expectedCount(v));}
+// 時刻値の記号は従来どおり。直前1hに関わる危険コードは終端にも注意を残す。
 function hazardNotes(idx,pidx=idx){
- const groups=[["着氷霧",[48]],["着氷性降水",[56,57,66,67]],["雹を伴う雷",[96,99]],["雷",[95,96,99]]];const notes=[];
- for(const [label,codes] of groups){const rows=idx.map(i=>({i,models:MODELS.filter(m=>codes.includes(DATA.byModel[m.id].weather_code?.[i])).map(m=>m.short)})).filter(x=>x.models.length);if(rows.length)notes.push(label+"信号 "+rows.map(x=>DATA.times[x.i].slice(11,13)+"時:"+x.models.join("+")).join(","));}
+ const groups=[["着氷霧",[48]],["着氷性降水",[56,57,66,67]],["雹を伴う雷",[96,99]],["雷",[95,96,99]]], notes=[];
+ for(const [label,codes] of groups){
+   const slots=label==="着氷霧"?idx:[...new Set([...idx,...pidx])];
+   const rows=[];
+   for(const i of slots){
+     const models=MODELS.filter(m=>codes.includes(DATA.byModel[m.id].weather_code?.[i])).map(m=>m.short);
+     if(!models.length)continue;
+     const t=DATA.times[i], end=!idx.includes(i);
+     rows.push((end?"終端"+t.slice(5,10)+" ":"")+t.slice(11,13)+"時:"+models.join("+"));
+   }
+   if(rows.length)notes.push(label+"信号 "+rows.join(","));
+ }
  const peaks=pidx.map(i=>({i,values:valsAt("precipitation",i).filter(finite)})).filter(x=>x.values.some(v=>v>=PRECIP_RATE_FLOOR));
  if(peaks.length){const peak=Math.max(...peaks.flatMap(x=>x.values));const at=peaks.filter(x=>Math.max(...x.values)===peak).map(x=>DATA.times[x.i].slice(5,10)+" "+DATA.times[x.i].slice(11,13)+"時");notes.push(`降水1h MAX ${peak}mm @${at.join(",")}（直前1h）`);}
+ const L=currentLevels();
  if(!fullCoverage("precipitation",pidx))notes.push("降水モデル/時刻不足");
- if(!fullCoverage("weather_code",idx))notes.push("天気コード不足");
- const L=currentLevels();if(!fullCoverage("relative_humidity_"+L.rhTop+"hPa",idx)||!fullCoverage("cloud_cover_low",idx)||!fullCoverage("wind_speed_"+L.main+"hPa",idx))notes.push("風/湿度/雲の有効数不足・好条件判定保留");
- const snow=pidx.some(i=>valsAt("snowfall",i).some(v=>finite(v)&&v>SNOW_FLOOR));
- if(snow&&!fullCoverage("rain",pidx))notes.push("降雪あり・雨雪種別不確実");
+ if(!fullCoverage("weather_code",idx)||!fullCoverage("weather_code",pidx))notes.push("天気コード不足");
+ if(!fullCoverage("relative_humidity_"+L.rhTop+"hPa",idx)||!fullCoverage("cloud_cover_low",idx)||!fullCoverage("wind_speed_"+L.main+"hPa",idx))notes.push("風/湿度/雲の有効数不足・好条件判定保留");
+ if(L.bracket&&!fullCoverage("wind_speed_"+L.sub+"hPa",idx))notes.push(L.sub+"hPa風不足・合意保留");
+ if(!fullCoverage(GUST,pidx)){
+   const counts=pidx.map(i=>valsAt(GUST,i).filter(finite).length);
+   notes.push(`突風不足 ${counts.filter(Boolean).length}/${pidx.length}h・最少${Math.min(...counts)}/${expectedCount(GUST)}モデル`);
+ }
+ if(CAPE_MODELS.some(id=>idx.some(i=>!finite(DATA.byModel[id].cape?.[i]))))notes.push("CAPE不足");
+ if(!fullCoverage("temperature_2m",idx)||!fullCoverage("apparent_temperature",idx))notes.push("気温/体感不足");
+ const snow=MODELS.some(m=>pidx.reduce((s,i)=>s+(DATA.byModel[m.id].snowfall?.[i]??0),0)>SNOW_FLOOR);
+ const missing=!fullCoverage("rain",pidx)||!fullCoverage("snowfall",pidx);
+ if(snow)notes.push(missing?"降雪あり・雨雪種別不確実":"降雪信号");
+ else if(missing)notes.push("雨雪内訳不足");
  return notes.join("／");
+}
+function levelPending(){
+  return DATA.levelCheck.crossed||!finite(DATA.meta.elev)||demVerdict()?.ok===false;
 }
 function guardedSea(low,top,mid,topAlt,midAlt,idx,topLv,midLv){
  const result=seaOfClouds(low,top,mid,topAlt,midAlt);
  if(top==null||top>=RH_GAS_FLOOR)return result; // 危険側信号は保持
+ if(levelPending())return {label:"判定保留",note:"標高・気圧面の確認が必要",col:"var(--warn)"};
  if(!fullCoverage("cloud_cover_low",idx)||!fullCoverage("relative_humidity_"+topLv+"hPa",idx)||!fullCoverage("relative_humidity_"+midLv+"hPa",idx))return {label:"判定保留",note:"低層雲/山頂・中腹RH欠測（有効数不足）",col:"var(--warn)"};
  return result;
 }
@@ -1086,7 +1173,7 @@ function aodText(date,a,b,q){
  const idx=bandIdx(date,a,b), key="relative_humidity_"+currentLevels().rhTop+"hPa";
  const rh=median(idx.map(i=>median(valsAt(key,i).filter(finite))).filter(finite));
  const bd=aodBand(q.aod), raw=q.aod==null?"欠測":`(AOD${q.aod.toFixed(2)})${q.n<q.total?`(部分${q.n}/${q.total}h)`:""}`;
- const gate=!bd?"":rh!=null&&rh>=RH_GAS_FLOOR?"雲中・遠望評価不可":!fullCoverage(key,idx)?"RH不足・遠望保留":q.n<q.total?"AOD不足・遠望保留":bd.emoji+bd.label;
+ const gate=!bd?"":rh!=null&&rh>=RH_GAS_FLOOR?"雲中・遠望評価不可":levelPending()?"標高確認・遠望保留":!fullCoverage(key,idx)?"RH不足・遠望保留":q.n<q.total?"AOD不足・遠望保留":bd.emoji+bd.label;
  return gate+raw+(q.dustN<q.total?"(黄砂判定一部/欠測)":"")+(q.dust!=null&&q.dust>=DUST_KOSA?"⚠黄砂":"");
 }
 function bandSum(vn,idx){let sum=0,n=0;idx.forEach(i=>{const v=agg(valsAt(vn,i).filter(finite));if(v!=null){sum+=v;n++;}});return {value:n?sum:null,n,total:idx.length};}
@@ -1109,7 +1196,7 @@ function sourceLabel(rows,withTime=false){
 }
 function compactSources(rows){const codes=sourceLabel(rows);return codes==="E+G+Gs+M+I"?"全":codes||"—";}
 function bandSourceLine(idx,L,withTime=false,pidx=idx){
- const tr=(v,k="max")=>{const t=sourceStats(v,idx);return withTime?(sourceLabel(t[k+"Rows"],true)||"—"):compactSources(t[k+"Rows"]);}, wind="wind_speed_"+L.main+"hPa";
+ const tr=(v,k="max")=>{const t=sourceStats(v,v===GUST?pidx:idx);return withTime?(sourceLabel(t[k+"Rows"],true)||"—"):compactSources(t[k+"Rows"]);}, wind="wind_speed_"+L.main+"hPa";
  const rainTrace=precipSources(pidx).filter(t=>t.max!=null&&t.max>0).map(t=>`${t.time.slice(5,10)} ${t.time.slice(11,13)}:${compactSources(t.maxRows)}`).join(" ");
  return `風 ${tr(wind,"min")}/${tr(wind)}${L.bracket?` 挟${tr("wind_speed_"+L.sub+"hPa","min")}/${tr("wind_speed_"+L.sub+"hPa")}`:""} 突${tr("wind_gusts_10m")} 温${tr("temperature_2m","min")}/${tr("temperature_2m")} 体${tr("apparent_temperature","min")} 雲${tr("cloud_cover_low")}/${tr("cloud_cover_mid")}/${tr("cloud_cover_high")}${rainTrace?" 雨MAX寄与 "+rainTrace:""}`;
 }
@@ -1117,7 +1204,7 @@ function precipSources(idx){return idx.map(i=>({time:DATA.times[i]??null,...sour
 function bandTrace(vn,idx,kind="max",ids){const t=sourceStats(vn,idx,ids);return t.n?sourceLabel(t[kind+"Rows"],true):"—";}
 function detailPayload(){
  const d=DATA, L=currentLevels();
- return {version:FETCHER_VERSION,request:d.request,meta:d.meta,gsiElev:d.gsiElev,gsiHsrc:d.gsiHsrc,elevSrc:d.elevSrc,nearestGrid:d.nearestGrid,modelIds:d.modelIds,hourlyUnits:d.hourlyUnits,responseKeys:d.responseKeys,quality:d.quality,unavailableSeries:d.unavailableSeries,warnings:d.warnings,missingUnits:d.missingUnits,levels:L,precipitationConvention:{hourly:"preceding_1h",actionBand:"end_labels_(start,end]",weatherSymbolBand:"point_labels_[start,end)",finalHourMissing:"partial_no_zero_fill"},times:d.times,byModel:d.byModel,daily:d.daily,ensemble:d.ens,airQuality:d.aq,modelInitialization:null};
+ return {version:FETCHER_VERSION,request:d.request,meta:d.meta,gsiElev:d.gsiElev,gsiHsrc:d.gsiHsrc,elevSrc:d.elevSrc,nearestGrid:d.nearestGrid,modelIds:d.modelIds,hourlyUnits:d.hourlyUnits,responseKeys:d.responseKeys,quality:d.quality,unavailableSeries:d.unavailableSeries,warnings:d.warnings,missingUnits:d.missingUnits,levels:L,levelCheck:d.levelCheck,gustConvention:{hourly:"preceding_1h_max",actionBand:"end_labels_(start,end]",finalHourMissing:"partial_no_zero_fill"},precipitationConvention:{hourly:"preceding_1h",actionBand:"end_labels_(start,end]",weatherSymbolBand:"point_labels_[start,end)",finalHourMissing:"partial_no_zero_fill"},times:d.times,byModel:d.byModel,daily:d.daily,ensemble:d.ens,airQuality:d.aq,modelInitialization:null};
 }
 // 表示単位は有効値を提供したモデルの確認済み単位のみ。生単位はJSONに保持。
 function detailUnit(v,i){
@@ -1132,8 +1219,8 @@ function renderDetail(){
  const L=currentLevels(), vars=$("#detail-var").value==="all"?VARS.split(","):["wind_speed_"+L.main+"hPa",...(L.bracket?["wind_speed_"+L.sub+"hPa"]:[]),"wind_gusts_10m","relative_humidity_"+L.rhTop+"hPa","cloud_cover_low","cloud_cover_mid","cloud_cover_high","precipitation","temperature_2m","apparent_temperature","cape","weather_code"];
  const step=Number($("#detail-step").value), lines=[`${FETCHER_VERSION} ${DATA.request.name} ${FOCUS} JST / 取得 ${jst(DATA.meta.fetched)}JST / 入力 ${DATA.request.lat},${DATA.request.lng} / API格子 ${DATA.meta.lat},${DATA.meta.lng}`,"モデル順 E/G/Gs/M/I（指定ID："+DATA.modelIds.join(",")+"）・—=欠測。単位は取得JSON参照。初期時刻不明。"];
  for(let h=0;h<24;h+=step){const i=idxAt(FOCUS,h);lines.push(String(h).padStart(2,"0")+"時");for(const v of vars){const t=sourceStats(v,[i]);const med=t.n?`${t.median}:${t.medianKind==="2値平均"?"平均("+sourceLabel(t.medianRows)+")":sourceLabel(t.medianRows)}`:"—";const raw=valsAt(v,i).map(x=>x??"—").join("/");const unit=detailUnit(v,i);const scalar=!/^(weather_code|wind_direction_)/.test(v);lines.push(` ${v} [${unit}] ${raw}${scalar?` | med=${med} min=${t.min??"—"}:${sourceLabel(t.minRows)} max=${t.max??"—"}:${sourceLabel(t.maxRows)}`:" | 生値のみ（集計は別規則）"} n=${t.n}`);}}
- lines.push("時間帯別：極値の由来モデル・発生時刻（@）／実時間の単一モデル降水累計（mm・部分はMAX比較対象外）");
- for(const [nm,a,b] of [["早朝",0,7],["午前",7,11],["午後",11,15],["夕方",15,19],["夜",19,24]]){const idx=bandIdx(FOCUS,a,b),pidx=intervalIdx(DATA.times,FOCUS,a,b);lines.push(` ${nm} 極値: ${bandSourceLine(idx,L,true,pidx)}`);const totals=MODELS.map(m=>{const vv=pidx.map(i=>DATA.byModel[m.id].precipitation?.[i]).filter(finite);return {short:m.short,n:vv.length,v:vv.length?vv.reduce((a,b)=>a+b,0):null};});const full=totals.filter(t=>t.n===idx.length);const mx=full.length?Math.max(...full.map(t=>t.v)):null;lines.push(` ${nm}: ${totals.map(t=>`${t.short}=${t.v==null?"—":t.v.toFixed(2)}${t.n!==idx.length?`(部分${t.n}/${idx.length}h)`:""}`).join(" ")} / 単一モデル累計MAX ${mx==null?"—":mx.toFixed(2)+":"+full.filter(t=>t.v===mx).map(t=>t.short).join("+")}`);}
+ lines.push("時間帯別：極値の由来モデル・発生時刻（@、突風は直前1h最大、夜の@0は翌日00時）／実時間の単一モデル降水累計（mm・部分はMAX比較対象外）");
+ for(const [nm,a,b] of BANDS){const idx=bandIdx(FOCUS,a,b),pidx=intervalIdx(DATA.times,FOCUS,a,b);lines.push(` ${nm} 極値: ${bandSourceLine(idx,L,true,pidx)}`);const totals=MODELS.map(m=>{const vv=pidx.map(i=>DATA.byModel[m.id].precipitation?.[i]).filter(finite);return {short:m.short,n:vv.length,v:vv.length?vv.reduce((a,b)=>a+b,0):null};});const full=totals.filter(t=>t.n===idx.length);const mx=full.length?Math.max(...full.map(t=>t.v)):null;lines.push(` ${nm}: ${totals.map(t=>`${t.short}=${t.v==null?"—":t.v.toFixed(2)}${t.n!==idx.length?`(部分${t.n}/${idx.length}h)`:""}`).join(" ")} / 単一モデル累計MAX ${mx==null?"—":mx.toFixed(2)+":"+full.filter(t=>t.v===mx).map(t=>t.short).join("+")}`);}
  $("#detail-text").textContent=lines.join("\n");
 }
 async function copyDetail(){if(!DATA||!$("#detail-panel").open)return;const record=DATA;renderDetail();try{await navigator.clipboard.writeText($("#detail-text").textContent);}catch(e){if(DATA===record)setStatus("詳細コピー不可：詳細欄を選択してコピーしてね。",true);}}
@@ -1145,7 +1232,7 @@ async function gsiElevation(lat,lng){
   try{
     const u=`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${lng}&lat=${lat}&outtype=JSON`;
     const r=await fetchT(u,6000); if(!r.ok) return null;
-    const j=await r.json(); const e=parseFloat(j.elevation);
+    const j=await r.json(); const e=decimal(j.elevation);
     if(!validElev(e)) return null;   // -9999/海上/範囲外を除外
     return {elevation:e,hsrc:typeof j.hsrc==="string"?j.hsrc:null};
   }catch(_){ return null; }
@@ -1159,7 +1246,7 @@ async function fetchEnsemble(lat,lng,days,elev,start=forecastDate()){
     const r=await fetchT(u,8000); if(!r.ok) return null; // 補助レイヤーが本体表示を巻き添えにしない上限（fail-softはcatchで担保済み・2026/7）
     const j=await r.json(); const h=j.hourly||{};
     // メンバーキーは cape_member01_ncep_gefs_seamless 等（番号が真ん中・モデルID可変）。baseで始まる「値の入った」配列を全部=全メンバーとして拾う
-    if(!validTimes(h.time)||(j.timezone&&j.timezone!=="Asia/Tokyo")||(j.utc_offset_seconds!=null&&j.utc_offset_seconds!==32400))return null;
+    if(!validTimes(h.time)||(j.timezone!=null&&j.timezone!=="Asia/Tokyo")||(j.utc_offset_seconds!=null&&j.utc_offset_seconds!==32400))return null;
     const meta=auxMeta(j,lat,lng,start,days);if(!meta)return null;
     const keys={};
     const badElev=elev!=null&&j.elevation!=null&&(!validElev(j.elevation)||Math.abs(j.elevation-Math.round(elev))>1);
@@ -1181,7 +1268,7 @@ async function fetchEnsemble(lat,lng,days,elev,start=forecastDate()){
         const wrong=unitMismatch(j.hourly_units,k,base);
         if(wrong)meta.warnings.push(k+":単位不一致");
         else if(unit==null&&a.some(finite))meta.warnings.push(k+":単位未返却");
-        return h.time.map((_,i)=>!(base==="temperature_2m"&&badElev)&&!wrong&&plausible(base,a[i])?a[i]:null);
+        return h.time.map((_,i)=>a.length===h.time.length&&!(base==="temperature_2m"&&badElev)&&!wrong&&plausible(base,a[i])?a[i]:null);
       });
     };
     const cape=grab("cape"), precip=grab("precipitation"), temp=grab("temperature_2m"), cloudLow=grab("cloud_cover_low");
@@ -1196,7 +1283,7 @@ async function fetchAirQuality(lat,lng,days,start=forecastDate()){
     const u=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&hourly=aerosol_optical_depth,dust&timezone=Asia%2FTokyo&forecast_days=${days}`;
     const r=await fetchT(u,8000); if(!r.ok) return null;
     const j=await r.json(); const h=j.hourly||{};
-    if(!validTimes(h.time)||(j.timezone&&j.timezone!=="Asia/Tokyo")||(j.utc_offset_seconds!=null&&j.utc_offset_seconds!==32400))return null;
+    if(!validTimes(h.time)||(j.timezone!=null&&j.timezone!=="Asia/Tokyo")||(j.utc_offset_seconds!=null&&j.utc_offset_seconds!==32400))return null;
     const meta=auxMeta(j,lat,lng,start,days);if(!meta)return null;
     const aodUnit=j.hourly_units?.aerosol_optical_depth;
     const aodValid=aodUnit==null||aodUnit===""||aodUnit==="1";
@@ -1205,8 +1292,9 @@ async function fetchAirQuality(lat,lng,days,start=forecastDate()){
     if(unitMismatch(j.hourly_units,"dust","dust"))meta.warnings.push("黄砂単位不一致");
     if(j.hourly_units?.dust==null&&h.dust?.some?.(finite))meta.warnings.push("黄砂単位未返却");
     for(const key of ["aerosol_optical_depth","dust"]){const a=h[key];if(a!=null&&(!Array.isArray(a)||a.length!==h.time.length))meta.warnings.push(key+":配列長/形式不一致");if(Array.isArray(a)&&a.some(x=>x!=null&&!plausible(key,x)))meta.warnings.push(key+":異常値");}
-    const aod=h.time.map((_,i)=>aodValid&&plausible("aerosol_optical_depth",h.aerosol_optical_depth?.[i])?h.aerosol_optical_depth[i]:null);
-    const dust=h.time.map((_,i)=>!unitMismatch(j.hourly_units,"dust","dust")&&plausible("dust",h.dust?.[i])?h.dust[i]:null);
+    const aligned=key=>Array.isArray(h[key])&&h[key].length===h.time.length;
+    const aod=h.time.map((_,i)=>aligned("aerosol_optical_depth")&&aodValid&&plausible("aerosol_optical_depth",h.aerosol_optical_depth?.[i])?h.aerosol_optical_depth[i]:null);
+    const dust=h.time.map((_,i)=>aligned("dust")&&!unitMismatch(j.hourly_units,"dust","dust")&&plausible("dust",h.dust?.[i])?h.dust[i]:null);
     if(!aod.some(finite)&&!dust.some(finite))return null;
     return { times:h.time,aod,dust,units:j.hourly_units||{},meta };
   }catch(_){ return null; }
@@ -1217,15 +1305,18 @@ function auxIdx(times,date,hour){ if(!times) return -1; return times.indexOf(`${
 function ensProbability(members,date,h0,h1,thr,realInterval=false){
   if(!DATA.ens||!members?.length)return {value:null,n:0,total:0};
   const idx=realInterval?intervalIdx(DATA.ens.times,date,h0,h1):Array.from({length:h1-h0},(_,k)=>auxIdx(DATA.ens.times,date,h0+k));
-  let hit=0,n=0;
-  for(const arr of members){const v=idx.map(i=>arr[i]).filter(finite);const yes=v.some(x=>x>=thr);if(yes||v.length===idx.length){n++;if(yes)hit++;}}
-  return {value:n?Math.round(100*hit/n):null,n,total:members.length};
+  let hit=0,n=0,partialHits=0;
+  for(const arr of members){const v=idx.map(i=>arr[i]).filter(finite);const yes=v.some(x=>x>=thr);if(yes||v.length===idx.length){n++;if(yes){hit++;if(v.length<idx.length)partialHits++;}}}
+  return {value:n?Math.round(100*hit/n):null,n,total:members.length,partialHits};
 }
 function ensRealPrecip(date,h0,h1){return ensProbability(DATA.ens?.precip,date,h0,h1,ENS_PRECIP_MM,true);}
 function ensCapeProb(date,h0,h1,thr){return ensProbability(DATA.ens?.cape,date,h0,h1,thr).value;}
 function ensPrecipProb(date,h0,h1){return ensRealPrecip(date,h0,h1).value;}
 function ensCount(){ return DATA.ens?Math.max(DATA.ens.cape.length,DATA.ens.precip.length,DATA.ens.temp.length,DATA.ens.cloudLow.length,...Object.values(DATA.ens.wind).map(a=>a.length)):0; }
-function ensText(o){return o.value==null?`—(有効${o.n}/${o.total})`:`${o.value}%${o.n!==o.total?`(有効${o.n}/${o.total})`:""}`;}
+function ensText(o){
+  const count=`(有効${o.n}/${o.total})`;
+  return (o.value==null?"—":o.value+"%")+count+(o.partialHits?`〔部分到達${o.partialHits}〕`:"");
+}
 // AOD値→遠望クリア度バンド
 function aodBand(v){ if(v==null) return null; for(const b of AOD_BANDS){ if(v<=b.max) return b; } return AOD_BANDS[AOD_BANDS.length-1]; }
 // バンドのAOD代表値(中央値)とdust最大
@@ -1246,13 +1337,15 @@ function ensVarBand(members,date,h0,h1,reducer){
   if(!per.length) return null;
   return { p10:pct(per,10), p50:pct(per,50), p90:pct(per,90), n:per.length };
 }
-// 風の閾値到達率：各メンバーのバンド内ピークがthr以上の割合
-function ensWindExceed(members,date,h0,h1,thr){return ensProbability(members,date,h0,h1,thr).value;}
 // 主役面の風メンバー（800hPaは欠測なので主役→補助→850→700の順でフォールバック）
-function ensWindMembers(){
+function ensWindMembers(date,a,b){
   if(!DATA.ens||!DATA.ens.wind) return null;
   const L=currentLevels();
-  for(const lv of [L.main,L.sub,"850","700"]){ const a=DATA.ens.wind[lv]; if(a&&a.some(v=>v.some(finite))) return {level:lv, members:a}; }
+  const idx=Array.from({length:b-a},(_,i)=>auxIdx(DATA.ens.times,date,a+i));
+  for(const lv of new Set([L.main,L.sub,"850","700"])){
+    const members=DATA.ens.wind[lv];
+    if(members?.some(arr=>idx.some(i=>finite(arr[i]))))return {level:lv,members};
+  }
   return null;
 }
 
@@ -1261,7 +1354,7 @@ function ensWindMembers(){
 function demVerdict(){
   if(!DATA||DATA.request.expectedElev==null||!finite(DATA.gsiElev))return null;
   const EXPECT_ELEV=DATA.request.expectedElev;
-  const elev=Math.round(DATA.gsiElev);
+  const elev=DATA.gsiElev;
   const diff=Math.abs(DATA.gsiElev-EXPECT_ELEV);
   const srcLbl=DATA.elevSrc+"実標高";
   const ok=diff<=150;
@@ -1282,7 +1375,7 @@ function repCoord(){
   const km=(!isNaN(inLat)&&!isNaN(inLng))?Math.hypot((m.lat-inLat)*111,(m.lng-inLng)*111*Math.cos(inLat*Math.PI/180)):null;
   return {lat:m.lat, lng:m.lng, summit:false, km, model:null};
 }
-function renderAll(){ renderMeta(); renderDays(); renderFocus(); $("#results").classList.add("show"); }
+function renderAll(){ renderMeta(); renderDays(); renderFocus(); renderSummary(); $("#results").classList.add("show"); }
 
 function renderMeta(){
   const m=DATA.meta;
@@ -1319,7 +1412,12 @@ function renderMeta(){
     ${sun?`<div class="coords">☀ 日の出 ${hhmm(sun.sunrise)} ／ 🌙 日の入 ${hhmm(sun.sunset)}</div>`:''}
     ${probLine}
     <div class="fresh">
-      ${DATA.warnings.map(w=>`<span class="tag note">⚠ ${esc(w)}</span>`).join("")}
+      ${[...DATA.warnings,...(DATA.quality.length?[`API応答異常 ${DATA.quality.length}件・該当値欠測`]:[]),
+        ...(DATA.missingUnits.length?["一部単位未確認"]:[]),
+        ...(DATA.times.length!==SEL.days*24?[`時刻不足 ${DATA.times.length}/${SEL.days*24}h`]:[]),
+        ...(!v?["独立標高照合なし"]:[]),
+        ...[["ENS",DATA.ens],["AOD",DATA.aq]].filter(([,a])=>a?.meta?.warnings?.length).map(([n])=>n+" 要確認")
+      ].map(w=>`<span class="tag note">⚠ ${esc(w)}</span>`).join("")}
       <span class="tag">取得 ${jst(f)} JST</span>
       <span class="tag" title="取得時刻はモデル更新時刻ではありません。更新間隔はモデルにより異なります。">モデル更新時刻不明</span>
       ${(!rc.summit&&rc.km!=null&&rc.km>=2)?`<span class="tag note">⚠ 最寄り格子 ~${Math.round(rc.km)}km</span>`:''}
@@ -1339,10 +1437,10 @@ function renderDays(){
   });
 }
 
-function renderFocus(){ $("#table-date").textContent=dayLabel(FOCUS); $("#detail-panel summary").textContent=`🔎 モデル別データ：${dayLabel(FOCUS)}`; renderSpread(); renderCape(); renderTable(); renderSummary(); renderDetail(); }
+function renderFocus(){ $("#table-date").textContent=dayLabel(FOCUS); $("#detail-panel summary").textContent=`🔎 モデル別データ：${dayLabel(FOCUS)}`; renderSpread(); renderCape(); renderTable(); renderDetail(); }
 
 function spreadRows(level){
-  const hours=[3,6,9,12,15,18,21];
+  const hours=SAMPLE_HOURS;
   const key="wind_speed_"+level+"hPa";
   let html="";
   hours.forEach(h=>{
@@ -1402,6 +1500,11 @@ function cinNeutral(date){
   return CAPE_MODELS.every(mid=>all.every(i=>{const v=DATA.byModel[mid].cape?.[i];return finite(v)&&v<100;}))
     && !all.some(i=>MODELS.some(m=>[95,96,99].includes(DATA.byModel[m.id].weather_code?.[i])));
 }
+function cinStats(date){
+  const cinIdx=bandIdx(date,9,15), a=DATA.byModel.gfs_seamless.convective_inhibition;
+  const cinVals=cinIdx.map(i=>a?.[i]).filter(finite).map(Math.abs);
+  return {cinMid:median(cinVals),cinVals,cinIdx};
+}
 function renderCape(){
   // 午後（11-15時）の最大CAPEをモデル別に
   const idx=bandIdx(FOCUS,11,15);
@@ -1421,12 +1524,7 @@ function renderCape(){
         <div class="cd">${desc}</div>
       </div>`;
   });
-  // 4枚目：CIN(対流の蓋・GFS日中9-15時の中央値=その日の蓋の地力。瞬間的な0に引っ張られない)
-  const cinArr=DATA.byModel.gfs_seamless.convective_inhibition;
-  const cinIdx=bandIdx(FOCUS,9,15);
-  let cinVals=[];
-  if(cinArr) cinIdx.forEach(i=>{ if(cinArr[i]!=null) cinVals.push(Math.abs(cinArr[i])); });
-  const cinMid=median(cinVals);
+  const {cinMid,cinVals,cinIdx}=cinStats(FOCUS);
   const [clab,cdesc,ccol]=cinRead(cinMid);
   const partial=cinMid!=null&&cinVals.length!==cinIdx.length;
   const neutral=cinMid!=null&&!partial&&cinNeutral(FOCUS);
@@ -1442,66 +1540,42 @@ function renderCape(){
 
 function renderTable(){
   const L=currentLevels();
-  const mainKey="wind_speed_"+L.main+"hPa", mainDir="wind_direction_"+L.main+"hPa";
+  const mainKey="wind_speed_"+L.main+"hPa";
   const windHdr=L.bracket?`風${L.main}/${L.sub}・突風 m/s`:`風${L.main}hPa・突風 m/s`;
-  const bands=[["早朝","〜7時",0,7],["午前","7〜11時",7,11],["午後","11〜15時",11,15],["夕方","15〜19時",15,19],["夜","19時〜",19,24]];
   let html=`<thead><tr><th>時間帯</th><th>天気</th><th title="時間帯の合計降水量（mm）">降水計 mm</th><th>${windHdr}</th><th>気温・体感 ℃</th><th>雲 低/中/高 %</th><th>CAPE</th></tr></thead><tbody>`;
   let extra="", flagged=false;
-  bands.forEach(([nm,rng,h0,h1])=>{
-    const idx=bandIdx(FOCUS,h0,h1);
-    if(!idx.length) return;
-    // 主役面の風速: 全モデル全時間のmin-max
-    let wmn=null,wmx=null;
-    idx.forEach(i=>valsAt(mainKey,i).forEach(v=>{if(v!=null){wmn=(wmn==null?v:Math.min(wmn,v));wmx=(wmx==null?v:Math.max(wmx,v));}}));
-    // 主役面の風向: 循環平均
-    let dirs=[]; idx.forEach(i=>valsAt(mainDir,i).forEach(v=>{if(v!=null)dirs.push(v);}));
-    const dir=avgDir(dirs);
-    const dirR=dirSpreadR(dirs); // 風向の一致度（DIR_SPLIT_R未満=割れ）
-    // 挟み(2,500m級)時：補助面の風速レンジを小さく添える
-    let subStr="";
-    if(L.bracket){
-      let smn=null,smx=null; const subKey="wind_speed_"+L.sub+"hPa";
-      idx.forEach(i=>valsAt(subKey,i).forEach(v=>{if(v!=null){smn=(smn==null?v:Math.min(smn,v));smx=(smx==null?v:Math.max(smx,v));}}));
-      if(smn!=null) subStr=` <span style="color:var(--mist-dim);font-size:11px">/${L.sub}→${Math.round(smn)}-${Math.round(smx)}</span>`;
-    }
-    // 突風(地上10m)の最大
-    let gmx=null; idx.forEach(i=>valsAt("wind_gusts_10m",i).forEach(v=>{if(v!=null)gmx=(gmx==null?v:Math.max(gmx,v));}));
-    // 気温: min-max
-    let tmn=null,tmx=null;
-    idx.forEach(i=>valsAt("temperature_2m",i).forEach(v=>{if(v!=null){tmn=(tmn==null?v:Math.min(tmn,v));tmx=(tmx==null?v:Math.max(tmx,v));}}));
-    // 体感: 最も冷える値(min)
-    let amn=null; idx.forEach(i=>valsAt("apparent_temperature",i).forEach(v=>{if(v!=null)amn=(amn==null?v:Math.min(amn,v));}));
-    // 雲: 低/中/高 をモデル間中央値（平均は0/100%の外れ値に弱い・眺望は低層雲が鍵）
-    const medVar=(vn)=>{const a=[];idx.forEach(i=>valsAt(vn,i).forEach(v=>{if(v!=null)a.push(v);}));return a.length?Math.round(agg(a)):null;};
-    const cLow=medVar("cloud_cover_low"), cMid=medVar("cloud_cover_mid"), cHigh=medVar("cloud_cover_high");
-    // 人間向けの表は実時間の総降水だけ。内訳は詳細へ。
-    const actual=realPrecip(FOCUS,h0,h1), ap=actual.p, pv=AGG_MODE==="max"?ap.max:ap.median;
-    const hazards=hazardNotes(idx,intervalIdx(DATA.times,FOCUS,h0,h1)), hazardParts=hazards.split("／").filter(Boolean);
+  BANDS.forEach(([nm,h0,h1])=>{
+    const rng=h0===0?"〜7時":h1===24?"19時〜":`${h0}〜${h1}時`;
+    const {idx,pidx,wmn,wmx,smn,smx,tmn,tmx,amn,dir,dirR,gmx,gust:gustStats,cape,clouds,actual}=bandStats(FOCUS,h0,h1);
+    const subStr=L.bracket?` <span style="color:var(--mist-dim);font-size:11px">/${L.sub}→${smn==null?"—":Math.round(smn)+"-"+Math.round(smx)}</span>`:"";
+    const [cLow,cMid,cHigh]=clouds.map(a=>a.length?Math.round(agg(a)):null);
+    const ap=actual.p, pv=AGG_MODE==="max"?ap.max:ap.median;
+    const hazards=hazardNotes(idx,pidx), hazardParts=hazards.split("／").filter(Boolean);
     const flags=[];
+    if(hazardParts.some(x=>x.startsWith("降雪")))flags.push("雪");
     if(hazardParts.some(x=>x.startsWith("着氷")))flags.push("着氷");
     if(hazardParts.some(x=>x.startsWith("雹")))flags.push("雹");
     else if(hazardParts.some(x=>x.startsWith("雷信号")))flags.push("雷");
     if(hazardParts.some(x=>x.includes("不足")||x.includes("不確実")))flags.push("不足");
     // 代表記号が降水を示さない場合も、実時間のピークの存在を短く残す。
     const briefRain=(actual.peak??0)>=PRECIP_RATE_FLOOR;
-    const detailText=realPrecipText(FOCUS,h0,h1,AGG_MODE,true);
-    extra+=`<p><b>${nm}（${rng}）</b><br>${esc(detailText)}${hazards?`<br>⚠ ${esc(hazards)}`:""}</p>`;
-    // CAPE: GFS/ECMWF/ICON max
-    let cmax=null; idx.forEach(i=>CAPE_MODELS.forEach(mid=>{const a=DATA.byModel[mid].cape;if(a&&a[i]!=null)cmax=(cmax==null?a[i]:Math.max(cmax,a[i]));}));
-    // 天気: 最悪コード
-    let wc=worstWeatherCode(idx);
+    const detailText=realPrecipText(FOCUS,h0,h1,AGG_MODE,true,actual);
+    const times=[...new Set(gustStats.maxRows.map(r=>r.time))];
+    const peakText=gmx==null?"突風欠測":`突風最大 ${gmx}m/s ${times.map(t=>precipHourLabel(t)+":"+compactSources(gustStats.maxRows.filter(r=>r.time===t))).join("、")}`;
+    extra+=`<p><b>${nm}（${rng}）</b><br>${esc(detailText)}<br>${esc(peakText)}${hazards?`<br>⚠ ${esc(hazards)}`:""}</p>`;
+    const cmax=cape.max, wc=worstWeatherCode(idx);
     if(briefRain&&(wc==null||wc<51))flags.push("降水MAX");
     if(flags.length||!ap.complete)flagged=true;
     const wcol=windColor(wmx);
     const arrow=dir==null?"":`<span style="color:${wcol};font-size:${windArrowSize(wmx)}px;line-height:1">${dirArrow(dir)}</span> `;
     const dname=dir==null?"":` <span style="color:var(--mist);font-size:12px">${dirName(dir)}${(dirR!=null&&dirR<DIR_SPLIT_R)?"⚠":""}</span>`;
-    const gust=gmx==null?"":` <span style="color:${windColor(gmx)};font-size:12px">突${Math.round(gmx)}</span>`;
+    const gust=gmx==null?` <span style="color:var(--mist)">突—</span>`:` <span style="color:${windColor(gmx)};font-size:12px">突${Math.round(gmx)}</span>`;
     const feel=amn==null?"":` <span style="color:var(--mist-dim);font-size:12px">体感${Math.round(amn)}</span>`;
-    const tip=(v,k)=>bandTrace(v,idx,k), wTip=`min ${tip(mainKey,"min")} / max ${tip(mainKey,"max")} / 突 ${tip("wind_gusts_10m","max")}`, tTip=`min ${tip("temperature_2m","min")} / max ${tip("temperature_2m","max")} / 体感min ${tip("apparent_temperature","min")}`;
+    const tip=(v,k)=>bandTrace(v,v===GUST?pidx:idx,k), wTip=`min ${tip(mainKey,"min")} / max ${tip(mainKey,"max")} / 突 ${tip("wind_gusts_10m","max")}`, tTip=`min ${tip("temperature_2m","min")} / max ${tip("temperature_2m","max")} / 体感min ${tip("apparent_temperature","min")}`;
     html+=`<tr>
       <td class="band">${nm}<small>${rng}</small></td>
       <td class="weather" title="${esc(hazards)}">${wcode(wc)}${flags.length?`<small class="brief-warn">⚠ ${flags.join("/")}</small>`:""}</td>
-      <td class="precip" title="${esc(detailText)}"><span class="num">${pv==null?"—":pv.toFixed(1)}</span>${!ap.complete?`<small class="brief-warn">※${ap.n<ap.total?`${ap.n}/${ap.total}h`:"不足"}</small>`:""}</td>
+      <td class="precip" title="${esc(detailText)}"><span class="num">${amountText(pv)}</span>${!ap.complete?`<small class="brief-warn">※${ap.n<ap.total?`${ap.n}/${ap.total}h`:"不足"}</small>`:""}</td>
       <td title="${esc(wTip)}" style="white-space:nowrap">${arrow}<span class="num" style="color:${wcol}">${wmn==null?"—":Math.round(wmn)+"–"+Math.round(wmx)}</span>${dname}${gust}${subStr}</td>
       <td title="${esc(tTip)}" style="white-space:nowrap"><span class="num">${tmn==null?"—":Math.round(tmn)+"–"+Math.round(tmx)}</span>${feel}</td>
       <td style="white-space:nowrap"><span class="num" style="color:${lowCloudColor(cLow)}">${cLow==null?"—":cLow}</span><span style="color:var(--mist-dim);font-size:12px"> / ${cMid==null?"—":cMid} / ${cHigh==null?"—":cHigh}</span></td>
@@ -1516,7 +1590,7 @@ function renderTable(){
 // サマリーテキスト用：指定気圧面の時刻別モデル一致度行（モデル順 E/G/Gs/M/I）
 function windLevelLines(date, level){
   let s="";
-  [3,6,9,12,15,18,21].forEach(h=>{
+  SAMPLE_HOURS.forEach(h=>{
     const i=idxAt(date,h); if(i<0) return;
     const raw=valsAt("wind_speed_"+level+"hPa",i);
     const vals=raw.filter(v=>v!=null);
@@ -1531,11 +1605,7 @@ function windLevelLines(date, level){
 function renderSummary(){
   const m=DATA.meta;
   const SEL=DATA.request, place=SEL.name, f=m.fetched;
-  // 集計ヘルパー（全モデル横断・idx配列を受け取る）
-  const med   =(vn,idx)=>{const a=[];idx.forEach(i=>valsAt(vn,i).forEach(v=>{if(v!=null)a.push(v);}));return a.length?agg(a):null;}; // 雲などの代表値（外れ値に強い中央値）
   const avg   =(vn,idx)=>{let s=0,n=0;idx.forEach(i=>valsAt(vn,i).forEach(v=>{if(v!=null){s+=v;n++;}}));return n?s/n:null;}; // 雲海判定の低層雲・湿度（早朝の代表値）
-  const maxOf =(vn,idx)=>{let x=null;idx.forEach(i=>valsAt(vn,i).forEach(v=>{if(v!=null)x=(x==null?v:Math.max(x,v));}));return x;}; // 突風など「最悪値」を見る項目用
-  const minOf =(vn,idx)=>{let x=null;idx.forEach(i=>valsAt(vn,i).forEach(v=>{if(v!=null)x=(x==null?v:Math.min(x,v));}));return x;}; // 体感など「最も厳しい値」用
   const r=v=>v==null?"—":Math.round(v);
   const WD=["日","月","火","水","木","金","土"];
 
@@ -1577,10 +1647,10 @@ function renderSummary(){
   s+=`由来 E/G/Gs/M/I、+=同値、全=5モデル同値。帯の由来は風/温min/max・突/雲max・体min。雨MAXは各時刻MAXの和（単一モデル累計ではない）。未丸め値で比較。詳細に発生時刻・中央値由来・全モデル生値。記号は合成判定。\n`;
   s+=`稜線の風の読み: ${lvlNote}\n`;
   s+=`集計表示: このテキストは中央値とMAXを常に併記（括弧 MAX=悲観・割れた日に最悪を拾う値）※画面の表はプルダウンで片方表示だが、ソナへの素材は両方渡す\n`;
-  s+=`集計の読み方: 気温=有効モデルのレンジ(最小-最大＝予報の割れ幅) ／ 稜線風=参考3〜5モデル(800hPaはECMWF/GSM欠で通常3・長期はさらに減る場合あり) ／ 体感=最も冷える値(min) ／ 突風・CAPE=最大(安全側・突風はE/G/Iの3モデルが実取得例) ／ 雲・降水・3時間刻みの風=中央値（括弧でMAX併記） ／ 風向=循環平均（⚠割れ=モデル間で風向が定まらない＝前線・気圧の谷通過のサイン、方向を鵜呑みにしない） ／ 3時間刻みの湿=山頂面の湿度%（${RH_GAS_FLOOR}以上でガス圏＝何時からガス化/抜けるかを時刻で読む）\n`;
-  s+=`降水積算：表示時間帯の累計（午前7–11時は08〜11時の終端値）。翌日00時がない最終夜は部分累計。3時間刻みは直前1時間値。代表天気記号は各帯の時刻値から従来どおり判定し、降水実量・危険フラグを優先する。\n`;
+  s+=`集計の読み方: 気温=有効モデルのレンジ(最小-最大＝予報の割れ幅) ／ 稜線風=参考3〜5モデル(800hPaはECMWF/GSM欠で通常3・長期はさらに減る場合あり) ／ 体感=最も冷える値(min) ／ 突風・CAPE=最大(突風はE/G/Iの3モデルが実取得例、午後以外のCAPEは100以上を追記) ／ 雲・降水・3時間刻みの風=中央値（括弧でMAX併記） ／ 風向=循環平均（⚠割れ=モデル間で風向が定まらない＝前線・気圧の谷通過のサイン、方向を鵜呑みにしない） ／ 3時間刻みの湿=山頂面の湿度%（${RH_GAS_FLOOR}以上でガス圏＝何時からガス化/抜けるかを時刻で読む）\n`;
+  s+=`降水積算・突風：直前1時間の合計・最大（午前7–11時は08〜11時の終端値）。@は突風の終端時刻。翌日00時がない最終夜は部分値。3時間刻みも直前1時間値。着氷性降水・雷・雹の終端信号は前後の帯で注意（同一信号）。代表天気記号は各帯の時刻値から従来どおり判定し、降水実量・危険フラグを優先する。\n`;
   s+=`天気記号の注意: weather_codeは雲量+降水から算出（梅雨は湿度高で弱雨が出やすい）。記号は降水の強度(mm/h)で判定し、ごく弱い霧雨(0.1mm/h未満)は曇りに丸めるので合計降水mmが少量でも記号は曇りのことがある。快晴☀️/晴れ🌤️/薄曇り⛅/曇り☁️は区別。行動判断は降水量mm＋低層雲%を優先。雷⛈️は同時刻に2モデル以上が発雷を示した時のみ表示（降水0mmでも雷だけ立つことあり＝CAPE/CINで別判断）。MAX側は単独モデルの雷も⛈️で出す（悲観値＝割れの検知が役割。2モデル同時刻ルールは中央値側の乱発防止）。山頂面の湿度80%以上の時間帯は晴れ判定でも🌫️側へ補正（地形性ガス対策・挟み帯2,250〜3,000m峰は山頂に近い側の面=≥2,450mなら700hPaで判定）\n`;
-  s+=`追加データ: ${DATA.ens?`アンサンブル最大${ensCount()}配列(GFS+ECMWF)で降水確率・雷の芽(CAPE超過率)を併記`:`アンサンブル=取得なし`} ／ ${DATA.aq?`AODで遠望クリア度(雲とは別軸の遠景の霞み)`:`遠望AOD=取得なし`}。いずれもsurface系で、稜線風は従来どおり決定論モデルで読む（800hPa面はGFS/MSM/ICONが参考3モデル（有効数は時刻別）。アンサンブルは800hPa風を欠くため）\n`;
+  s+=`追加データ: ${DATA.ens?`アンサンブル最大${ensCount()}配列(GFS+ECMWF)で降水確率・雷の芽(CAPE超過率)を併記`:`アンサンブル=取得なし`} ／ ${DATA.aq?`AODで遠望クリア度(雲とは別軸の遠景の霞み)`:`遠望AOD=取得なし`}。ENS降水は地上系。稜線風は決定論の気圧面が主。ENS風は表示面を確認。AODは気柱全体の指標\n`;
   s+=`\n■ 総観（気圧配置・前線・台風・複数日の流れ）\n  ※ここはソナがWeb確認で補完する欄\n`;
 
   // ===== 各日ブロック（取得した全日分）=====
@@ -1592,44 +1662,37 @@ function renderSummary(){
 
     // 時間帯サマリー
     s+=`■ 時間帯サマリー（風向 風${L.main}${L.bracket?"／挟み"+L.sub:""} 突風(10m) / 気温(体感) / 雲 低中高 / 降水 / 天気）\n`;
-    [["早朝","〜7",0,7],["午前","7-11",7,11],["午後","11-15",11,15],["夕方","15-19",15,19],["夜","19-24",19,24]].forEach(([nm,rg,h0,h1])=>{
-      const idx=bandIdx(date,h0,h1); if(!idx.length) return;
-      const wmn=minOf("wind_speed_"+L.main+"hPa",idx), wmx=maxOf("wind_speed_"+L.main+"hPa",idx);
-      let dirs=[]; idx.forEach(i=>valsAt("wind_direction_"+L.main+"hPa",i).forEach(v=>{if(v!=null)dirs.push(v);}));
-      const dir=avgDir(dirs);
-      const dirR=dirSpreadR(dirs); // 風向の一致度（DIR_SPLIT_R未満=割れ＝⚠表示）
-      const gmx=maxOf("wind_gusts_10m",idx);
-      // 挟み帯(2,250-3,000m)は補助面(700hPa)の風レンジも併記＝画面の表と同じ情報量に（山頂は2面の間で読む）
-      let subW="";
-      if(L.bracket){ const smn=minOf("wind_speed_"+L.sub+"hPa",idx), smx=maxOf("wind_speed_"+L.sub+"hPa",idx); if(smn!=null) subW=`／${L.sub}→${r(smn)}-${r(smx)}`; }
-      const tmn=minOf("temperature_2m",idx), tmx=maxOf("temperature_2m",idx);
-      const amn=minOf("apparent_temperature",idx);
-      // 変動項目（雲・降水・天気）は中央値とMAXを両方算出して併記
-      const clM=withMode('median',()=>med("cloud_cover_low",idx)), cmM=withMode('median',()=>med("cloud_cover_mid",idx)), chM=withMode('median',()=>med("cloud_cover_high",idx));
-      const clX=withMode('max',()=>med("cloud_cover_low",idx)), cmX=withMode('max',()=>med("cloud_cover_mid",idx)), chX=withMode('max',()=>med("cloud_cover_high",idx));
-      const pidx=intervalIdx(DATA.times,date,h0,h1);
+    BANDS.forEach(([nm,h0,h1])=>{
+      const rg=h0===0?"〜7":`${h0}-${h1}`;
+      const {idx,pidx,wmn,wmx,smn,smx,tmn,tmx,amn,dir,dirR,gmx,gust,cape,clouds,actual}=bandStats(date,h0,h1);
+      const subW=L.bracket?`／${L.sub}→${smn==null?"—":r(smn)+"-"+r(smx)}`:"";
+      const [clM,cmM,chM]=clouds.map(median);
+      const [clX,cmX,chX]=clouds.map(a=>a.length?Math.max(...a):null);
       const auditM={},auditX={}; const wcM=withMode('median',()=>worstWeatherCode(idx,auditM)), wcX=withMode('max',()=>worstWeatherCode(idx,auditX));
       const wstr=wmn==null?"—":r(wmn)+"-"+r(wmx);
-      const gstr=gmx==null?"":` 突${r(gmx)}`;
+      const gustTimes=[...new Set(gust.maxRows.map(r=>r.time))];
+      const at=gustTimes.length===idx.length&&fullCoverage(GUST,pidx)?"":gustTimes.map(t=>t.endsWith("T00:00")?"翌00":t.slice(11,13)).join(",");
+      const gstr=gmx==null?" 突—":` 突${r(gmx)}${at?"@"+at:""}`;
       const tstr=tmn==null?"—":r(tmn)+"-"+r(tmx);
       const astr=amn==null?"":`(体感${r(amn)})`;
       const dstr=dir==null?"":dirName(dir)+((dirR!=null&&dirR<DIR_SPLIT_R)?"⚠割れ":"")+" ";
       const cloudM=`${r(clM)}/${r(cmM)}/${r(chM)}`, cloudX=`${r(clX)}/${r(cmX)}/${r(chX)}`;
       const cloudStr=(cloudM===cloudX)?cloudM:`${cloudM}（MAX ${cloudX}）`;
       const wsym=((wcM===wcX)?wcode(wcM):`${wcode(wcM)}（MAX ${wcode(wcX)}）`)+((!auditM.rainComplete||!auditM.snowComplete)&&[wcM,wcX].some(c=>c>=51&&c<95)?"（雨雪種別不確実）":"");
-      s+=`  ${nm}(${rg}時): ${dstr}${wstr}${gstr}${subW} / ${tstr}℃${astr} / 雲 ${cloudStr} / ${wsym}\n    ${realPrecipText(date,h0,h1)}\n`;
+      s+=`  ${nm}(${rg}時): ${dstr}${wstr}${gstr}${subW} / ${tstr}℃${astr} / 雲 ${cloudStr} / ${wsym}\n    ${realPrecipText(date,h0,h1,"both",false,actual)}\n`;
+      if(cape.max!=null&&cape.max>=100&&h0!==11)s+=`    CAPE最大${r(cape.max)} J/kg ${sourceLabel(cape.maxRows,true)}\n`;
       const hazards=hazardNotes(idx,pidx);if(hazards)s+=`    ⚠ ${hazards}\n`;
       s+=`    由来 ${bandSourceLine(idx,L,false,pidx)}${auditM.reason!=="ランク集計"||auditX.reason!=="ランク集計"?` 記号:${auditM.reason??"欠測"}/${auditX.reason??"欠測"}`:""}\n`;
     });
 
-    // 日単位の有効値数（変数ごと・構造上の欠測を除く期待数は旧仕様）
+    // 日単位の有効値数（提供保証ではなく参考期待数との比較）
     const expected=expectedCount;
     const dayIdx=bandIdx(date,0,24);
     const missing=VARS.split(",").map(v=>{const counts=dayIdx.map(i=>valsAt(v,i).filter(finite).length);const n=Math.min(...counts),mx=Math.max(...counts),e=expected(v);return n<e?`${v}:${n}–${mx}/${e}`:null;}).filter(Boolean);
     if(missing.length)s+=`⚠ 欠測（時刻別有効数の最小–最大/参考期待数）: ${missing.join(" / ")}\n`;
     // 3時間刻み
     s+=`■ 3時間刻み（中央値／括弧でMAX併記・突風(10m)は最大・由来順=風/突/低雲/湿/雨・風${L.main}・湿=山頂面${L.rhTop||L.main}hPaの湿度%＝${RH_GAS_FLOOR}以上でガス圏）\n`;
-    [3,6,9,12,15,18,21].forEach(h=>{
+    SAMPLE_HOURS.forEach(h=>{
       const i=idxAt(date,h);
       const w=valsAt("wind_speed_"+L.main+"hPa",i).filter(v=>v!=null);
       const g=valsAt("wind_gusts_10m",i).filter(v=>v!=null);
@@ -1645,7 +1708,7 @@ function renderSummary(){
       const pMax=pr.length?Math.max(...pr):null;
       const wS=(wMed===wMax)?r(wMed):`${r(wMed)}（M${r(wMax)}）`;
       const loS=(loMed===loMax)?r(loMed):`${r(loMed)}（M${r(loMax)}）`;
-      const pS=pMed==null?"—":(Math.abs(pMed-pMax)<0.05)?pMed.toFixed(1):`${pMed.toFixed(1)}（M${pMax.toFixed(1)}）`;
+      const pS=amountText(pMed)+(pMax!=null&&amountText(pMed)!==amountText(pMax)?`（M${amountText(pMax)}）`:"");
       const rhMed=rh.length?Math.round(withMode('median',()=>agg(rh))):null;
       const rhMax=rh.length?Math.round(withMode('max',()=>agg(rh))):null;
       const rhS=rhMed==null?"—":((rhMed===rhMax)?r(rhMed):`${r(rhMed)}（M${r(rhMax)}）`);
@@ -1654,17 +1717,21 @@ function renderSummary(){
       const boundary=(v,label)=>v!=null&&[80,90].some(t=>v<t&&Math.round(v)>=t)?` [${label}未丸め${v}%]`:"";
       const rhWarn=(rawRhMax!=null&&rawRhMax>=80?` [MAXガス圏${rawRhMax>=90?"90+":"80+"}]`:"")+boundary(rawRhMed,"中央値RH")+boundary(rawRhMax,"MAX RH");
       const count=(n,e)=>n<e?`${n}/${e}`:null;
-      const cnt=[count(w.length,pMain.models),count(lo.length,5),count(rh.length,PLEVELS[L.rhTop||L.main].models),count(pr.length,5)];
-      const miss=cnt.map((v,i)=>v?`${["風","雲","湿","雨"][i]}${v}`:null).filter(Boolean);
+      const cnt=[count(w.length,pMain.models),count(lo.length,5),count(rh.length,PLEVELS[L.rhTop||L.main].models),count(pr.length,5),count(g.length,expectedCount(GUST))];
+      const miss=cnt.map((v,i)=>v?`${["風","雲","湿","雨","突"][i]}${v}`:null).filter(Boolean);
       const flags=miss.length?` ⚠${miss.join("・")}`:"";
+      const comparison=DATA.levelCheck.rhLevels.filter(lv=>lv!==L.rhTop).map(lv=>{
+        const a=valsAt("relative_humidity_"+lv+"hPa",i).filter(finite);
+        return ` 比較RH${lv} ${a.length?median(a)+"/MAX"+Math.max(...a):"—"}%(${a.length}/${PLEVELS[lv].models})`;
+      }).join("");
       const trace=v=>compactSources(sourceStats(v,[i]).maxRows);
-      s+=`  ${String(h).padStart(2,"0")}時: 風${wS}${gMax!=null?" 突"+r(gMax):""} / 低層雲${loS} / 湿${rhS}${rhWarn} / 雨${pS}${flags} [MAX由来:${trace("wind_speed_"+L.main+"hPa")}/${trace("wind_gusts_10m")}/${trace("cloud_cover_low")}/${trace("relative_humidity_"+L.rhTop+"hPa")}/${trace("precipitation")}]\n`;
+      s+=`  ${String(h).padStart(2,"0")}時: 風${wS}${gMax!=null?" 突"+r(gMax):""} / 低層雲${loS} / 湿${rhS}${rhWarn}${comparison} / 雨${pS}${flags} [MAX由来:${trace("wind_speed_"+L.main+"hPa")}/${trace("wind_gusts_10m")}/${trace("cloud_cover_low")}/${trace("relative_humidity_"+L.rhTop+"hPa")}/${trace("precipitation")}]\n`;
     });
 
     const rhKey="relative_humidity_"+(L.rhTop||L.main)+"hPa";
-    const sampleHours=[3,6,9,12,15,18,21];
+    const sampleHours=SAMPLE_HOURS;
     const maxRH=h=>{const v=valsAt(rhKey,idxAt(date,h)).filter(finite);return v.length?Math.max(...v):null;};
-    const hiddenRH=Array.from({length:24},(_,h)=>h).filter(h=>!sampleHours.includes(h)).map(h=>{const v=maxRH(h), neighbors=[sampleHours.filter(t=>t<h).at(-1),sampleHours.find(t=>t>h)].filter(t=>t!=null).map(maxRH);return v!=null&&v>=RH_GAS_FLOOR&&neighbors.some(x=>x==null||x<RH_GAS_FLOOR)?`${String(h).padStart(2,"0")}時${v}%`:null;}).filter(Boolean);
+    const hiddenRH=Array.from({length:24},(_,h)=>h).filter(h=>!sampleHours.includes(h)).map(h=>{const v=maxRH(h), neighbors=[sampleHours.filter(t=>t<h).at(-1),sampleHours.find(t=>t>h)].filter(t=>t!=null).map(maxRH);return v!=null&&v>=RH_GAS_FLOOR&&neighbors.some(x=>x==null||x<(v>=90?90:RH_GAS_FLOOR))?`${String(h).padStart(2,"0")}時${v}%`:null;}).filter(Boolean);
     if(hiddenRH.length)s+=`  補足：3時間刻み外のMAX RH80%以上: ${hiddenRH.join(" / ")}（短時間ピークはバンド記号と別）\n`;
     // 稜線の風 モデル一致度（主役面＋補助/挟み面）
     s+=`■ 稜線の風 ${L.main}hPa ≒${pMain.altShort}（${pMain.models}モデル一致度・モデル順E/G/Gs/M/I）\n`;
@@ -1677,22 +1744,22 @@ function renderSummary(){
       s+=windLevelLines(date, L.sub);
     }
 
+    for(const level of DATA.levelCheck.windLevels.filter(lv=>lv!==L.main&&lv!==L.sub)){
+      s+=`■ 境界比較 ${level}hPa\n`+windLevelLines(date,level);
+    }
     // 雷CAPE
     s+=`■ 雷CAPE J/kg（GFS/ECMWF/ICON・午後11-15時の最大）\n`;
     const idxA=bandIdx(date,11,15);
     CAPE_MODELS.forEach(mid=>{
       const arr=DATA.byModel[mid].cape; let max=null;
       if(arr) idxA.forEach(i=>{if(arr[i]!=null)max=(max==null?arr[i]:Math.max(max,arr[i]));});
-      s+=`  ${MODELS.find(x=>x.id===mid).name}: ${max==null?"—":Math.round(max)}（${capeRead(max)[0]}）${max==null?"":" "+bandTrace("cape",idxA,"max",[mid])}\n`;
+      const n=idxA.filter(i=>finite(arr?.[i])).length;
+      s+=`  ${MODELS.find(x=>x.id===mid).name}: ${max==null?"—":Math.round(max)}（${capeRead(max)[0]}）${max==null?"":" "+bandTrace("cape",idxA,"max",[mid])}${n>0&&n<idxA.length?` 一部欠測${n}/${idxA.length}h`:""}\n`;
     });
     // CIN(対流の蓋・GFS日中9-15時の中央値=蓋の地力)
-    const cinArrS=DATA.byModel.gfs_seamless.convective_inhibition;
-    if(cinArrS){
-      const cinIdxS=bandIdx(date,9,15);
-      let cinVs=[]; cinIdxS.forEach(i=>{if(cinArrS[i]!=null)cinVs.push(Math.abs(cinArrS[i]));});
-      const cinMid=median(cinVs);
-      if(cinMid!=null) s+=`■ CIN 対流の蓋 J/kg（GFS・日中9-15時の中央値＝蓋の地力）: ${Math.round(cinMid)}（${cinRead(cinMid)[0]}）※小さいほど発雷しやすい。CAPE大×CIN小×午後の日射で雷本番\n`;
-    }
+    const {cinMid,cinVals,cinIdx}=cinStats(date);
+    s+=cinMid==null?"■ CIN 対流の蓋：欠測（GFS 9–15時）\n":
+      `■ CIN 対流の蓋 J/kg（GFS・日中9-15時の中央値）: ${Math.round(cinMid)}（${cinRead(cinMid)[0]}）${cinVals.length!==cinIdx.length?`一部欠測${cinVals.length}/${cinIdx.length}h`:""}\n`;
 
     // 雲海インジケータ（山頂面=主役面、中腹=その直下面。標高に追従）
     const idxMorn=bandIdx(date,4,9);
@@ -1716,24 +1783,23 @@ function renderSummary(){
 
     // アンサンブル確率（fail-soft：取得できた日だけ・surface系）
     if(DATA.ens){
-      const eb=[["早朝",0,7],["午前",7,11],["午後",11,15],["夕",15,19],["夜",19,24]];
-      const cMod=ensCapeProb(date,11,15,ENS_CAPE_MOD), cStr=ensCapeProb(date,11,15,ENS_CAPE_STR);
-      s+=`■ アンサンブル確率（GFS+ECMWF 最大${ensCount()}配列（変数別有効数は各行）・surface系）\n`;
+      const eb=BANDS;
+      s+=`■ アンサンブル確率（GFS+ECMWF 最大${ensCount()}配列（有効数/変数別配列数・部分到達＝一部欠測でも閾値到達を確認）・surface系）\n`;
       s+=`  実時間降水あり率(1時間でも≥${ENS_PRECIP_MM}mm/h): ${eb.map(([nm,a,b])=>`${nm}${ensText(ensRealPrecip(date,a,b))}`).join(" / ")}\n`;
       s+=`  午後11-15時の不安定: CAPE≥${ENS_CAPE_MOD}を${ensText(ensProbability(DATA.ens.cape,date,11,15,ENS_CAPE_MOD))} ／ ≥${ENS_CAPE_STR}を${ensText(ensProbability(DATA.ens.cape,date,11,15,ENS_CAPE_STR))}（CIN・午後の日射と併せて発雷判断）\n`;
       // 連続変数のばらつき（p10-p90）：気温・稜線風(ピーク)・低層雲。午前/午後
-      const wm=ensWindMembers();
       const meanR=v=>v.reduce((x,y)=>x+y,0)/v.length, maxR=v=>Math.max(...v);
       const fmtR=(o,u,d)=> o? `${o.p10.toFixed(d)}〜${o.p90.toFixed(d)}${u}(n=${o.n})` : null;
       const spreadLines=[];
       [["午前",7,11],["午後",11,15]].forEach(([nm,a,b])=>{
         const tt=ensVarBand(DATA.ens.temp,date,a,b,meanR);
         const cc=ensVarBand(DATA.ens.cloudLow,date,a,b,meanR);
+        const wm=ensWindMembers(date,a,b);
         const ww=wm?ensVarBand(wm.members,date,a,b,maxR):null;
-        const wex=wm?ensWindExceed(wm.members,date,a,b,15):null;
+        const wex=wm?ensProbability(wm.members,date,a,b,15):null;
         const parts=[];
         if(tt) parts.push(`気温${fmtR(tt,"℃",0)}`);
-        if(ww) parts.push(`風${wm.level}hPaピーク${fmtR(ww,"m/s",0)}${` ≥15を${ensText(ensProbability(wm.members,date,a,b,15))}`}`);
+        if(wm)parts.push(`風${wm.level}hPaピーク${fmtR(ww,"m/s",0)??"幅欠測"} ≥15を${ensText(wex)}`);
         if(cc) parts.push(`低層雲${fmtR(cc,"%",0)}`);
         if(parts.length) spreadLines.push(`  ばらつき${nm} p10-p90: ${parts.join(" ／ ")}`);
       });
@@ -1782,14 +1848,16 @@ $("#agg").onchange=function(){ AGG_MODE=this.value; if(DATA){ renderTable(); } }
 $("#qname").addEventListener("keydown",e=>{ if(e.key==="Enter") geocode(); });
 // 座標・標高を手入力したらDB標高照合を無効化（手入力値は登録DBと無関係なため）＋出所をmanualに
 ["#lat","#lng","#elev"].forEach(id=>$(id).addEventListener("input",()=>{
-  const old=SEL; changed(); unresolved=false; $("#preset").value=0;
+  const old=SEL; changed();
+  if(id==="#elev"&&unresolved){setStatus("検索候補を選択するか緯度・経度を入力してね。",true);return;}
+  unresolved=false; $("#preset").value=0;
   const lat=Number($("#lat").value),lng=Number($("#lng").value);
   if(id==="#elev"&&old&&old.lat===lat&&old.lng===lng){SEL=old;return;}
   EXPECT_ELEV=null;
-  if(old&&old.source!=="manual")$("#qname").value="";
+  $("#qname").value="";
   SEL={name:"指定地点", rank:null, aliases:[], lat,lng, source:"manual"};
 }));
-$("#qname").addEventListener("input",()=>{changed();unresolved=true;SEL=null;EXPECT_ELEV=null;$("#preset").value=0;});
+$("#qname").addEventListener("input",()=>{invalidateResult();clearSearchLocation();setStatus("検索して候補を選んでね。",false);});
 $("#days").addEventListener("change",changed);
 </script>
 </body>
